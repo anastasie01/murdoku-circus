@@ -1,0 +1,1407 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ПРИЗРАЧНАЯ АРЕНА: ПОСЛЕДНИЙ ВЫХОД</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=IM+Fell+English:ital@0;1&family=Cinzel+Decorative:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --brown: #2b1d1d;
+    --brown-light: #3d2929;
+    --brown-mid: #4a3030;
+    --gold: #d4af37;
+    --gold-light: #e8c84a;
+    --gold-dim: #a07d1a;
+    --paper: #f4ecd8;
+    --paper-dark: #e8d9be;
+    --paper-darker: #d4c4a0;
+    --ink: #1a0f0f;
+    --red-dark: #7a1a1a;
+    --smoke: rgba(244, 236, 216, 0.08);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--brown);
+    color: var(--paper);
+    font-family: 'IM Fell English', serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    cursor: default;
+  }
+
+  /* VIGNETTE */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(ellipse at center,
+      transparent 40%,
+      rgba(15, 5, 5, 0.5) 75%,
+      rgba(5, 0, 0, 0.85) 100%);
+    pointer-events: none;
+    z-index: 9000;
+  }
+
+  /* FLICKERING LAMP */
+  @keyframes flicker {
+    0%   { opacity: 1; }
+    3%   { opacity: 0.88; }
+    6%   { opacity: 1; }
+    10%  { opacity: 0.92; }
+    13%  { opacity: 1; }
+    20%  { opacity: 0.85; }
+    23%  { opacity: 1; }
+    50%  { opacity: 0.97; }
+    55%  { opacity: 0.82; }
+    57%  { opacity: 1; }
+    80%  { opacity: 0.93; }
+    82%  { opacity: 1; }
+    90%  { opacity: 0.88; }
+    93%  { opacity: 1; }
+    100% { opacity: 0.96; }
+  }
+
+  @keyframes glow-pulse {
+    0%, 100% { box-shadow: inset 0 0 120px rgba(212, 175, 55, 0.04), 0 0 40px rgba(212, 175, 55, 0.02); }
+    50%       { box-shadow: inset 0 0 160px rgba(212, 175, 55, 0.08), 0 0 60px rgba(212, 175, 55, 0.05); }
+  }
+
+  .lamp-light {
+    animation: flicker 8s infinite;
+  }
+
+  /* MAIN WRAPPER */
+  .wrapper {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+    animation: glow-pulse 6s ease-in-out infinite;
+  }
+
+  /* MASTHEAD */
+  .masthead {
+    text-align: center;
+    padding: 2.5rem 2rem;
+    border: 3px double var(--gold-dim);
+    position: relative;
+    margin-bottom: 2.5rem;
+    background: linear-gradient(180deg, rgba(43,29,29,0) 0%, rgba(43,29,29,0.6) 100%);
+  }
+  .masthead::before, .masthead::after {
+    content: '✦  ✦  ✦';
+    display: block;
+    color: var(--gold-dim);
+    font-size: 0.8rem;
+    letter-spacing: 0.5rem;
+    margin: 0.5rem 0;
+  }
+  .circus-name {
+    font-family: 'Cinzel Decorative', cursive;
+    font-size: clamp(0.9rem, 2.5vw, 1.15rem);
+    color: var(--gold);
+    letter-spacing: 0.4rem;
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+    display: block;
+  }
+  .game-title {
+    font-family: 'Cinzel Decorative', cursive;
+    font-size: clamp(1.6rem, 5vw, 3rem);
+    color: var(--gold);
+    line-height: 1.15;
+    text-shadow: 0 0 30px rgba(212,175,55,0.3), 2px 2px 0 rgba(0,0,0,0.6);
+    display: block;
+    margin: 0.5rem 0;
+  }
+  .game-subtitle {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 1rem;
+    color: var(--paper-dark);
+    letter-spacing: 0.1rem;
+  }
+  .date-line {
+    margin-top: 1rem;
+    font-size: 0.85rem;
+    color: var(--paper-darker);
+    letter-spacing: 0.2rem;
+  }
+
+  /* ORNAMENT DIVIDER */
+  .ornament {
+    text-align: center;
+    color: var(--gold-dim);
+    font-size: 1.1rem;
+    letter-spacing: 1rem;
+    margin: 1.5rem 0;
+    opacity: 0.7;
+  }
+
+  /* SECTION HEADERS */
+  .section-header {
+    font-family: 'Cinzel Decorative', cursive;
+    font-size: clamp(0.95rem, 2vw, 1.2rem);
+    color: var(--gold);
+    text-align: center;
+    letter-spacing: 0.25rem;
+    padding: 0.6rem 2rem;
+    border-top: 1px solid var(--gold-dim);
+    border-bottom: 1px solid var(--gold-dim);
+    margin: 2rem 0 1.5rem;
+    position: relative;
+  }
+  .section-header span {
+    background: var(--brown);
+    padding: 0 1rem;
+    position: relative;
+  }
+
+  /* PROLOGUE */
+  .prologue {
+    background: rgba(244, 236, 216, 0.04);
+    border: 1px solid rgba(212, 175, 55, 0.2);
+    border-radius: 2px;
+    padding: 2rem 2.5rem;
+    margin-bottom: 2rem;
+    position: relative;
+  }
+  .prologue::before {
+    content: '"';
+    font-family: 'Playfair Display', serif;
+    font-size: 6rem;
+    color: var(--gold-dim);
+    opacity: 0.3;
+    position: absolute;
+    top: -0.5rem;
+    left: 1rem;
+    line-height: 1;
+  }
+  .prologue p {
+    font-family: 'IM Fell English', serif;
+    font-size: 1.02rem;
+    line-height: 1.85;
+    color: var(--paper);
+    margin-bottom: 1.1rem;
+    text-align: justify;
+    text-indent: 1.5em;
+  }
+  .prologue p:first-child { text-indent: 3em; }
+  .prologue p em { color: var(--gold-light); font-style: italic; }
+  .prologue p strong { color: var(--gold); font-weight: 700; font-style: normal; font-family: 'Playfair Display', serif; }
+
+  /* INCIDENT BOX */
+  .incident-box {
+    border: 2px solid var(--red-dark);
+    padding: 1.2rem 1.8rem;
+    margin: 1.5rem 0;
+    position: relative;
+    background: rgba(122, 26, 26, 0.08);
+  }
+  .incident-box::before {
+    content: '⚠ ОФИЦИАЛЬНОЕ ЗАЯВЛЕНИЕ ИНСПЕКТОРА СКОТЛАНД-ЯРДА ⚠';
+    font-family: 'Cinzel Decorative', cursive;
+    font-size: 0.55rem;
+    letter-spacing: 0.15rem;
+    color: var(--red-dark);
+    position: absolute;
+    top: -0.55em;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--brown);
+    padding: 0 0.8rem;
+    white-space: nowrap;
+  }
+  .incident-box p {
+    font-size: 0.95rem;
+    line-height: 1.7;
+    color: var(--paper-dark);
+    margin-bottom: 0.5rem;
+  }
+  .incident-box ul { padding-left: 1.5rem; margin-top: 0.5rem; }
+  .incident-box li {
+    font-size: 0.92rem;
+    color: var(--paper-darker);
+    margin-bottom: 0.3rem;
+    line-height: 1.5;
+  }
+  .incident-box li em { color: var(--gold); font-style: italic; }
+
+  /* SUSPECT CARDS GRID */
+  .suspects-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+    gap: 1.2rem;
+    margin-bottom: 2rem;
+  }
+
+  .suspect-card {
+    background: linear-gradient(145deg, rgba(58,38,38,0.9), rgba(43,29,29,0.95));
+    border: 1px solid var(--gold-dim);
+    padding: 1.4rem 1.2rem;
+    position: relative;
+    cursor: pointer;
+    transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+    overflow: hidden;
+  }
+  .suspect-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(212,175,55,0.05) 0%, transparent 60%);
+    pointer-events: none;
+  }
+  .suspect-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--gold);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.5), 0 0 15px rgba(212,175,55,0.1);
+  }
+  .suspect-card.killer-revealed {
+    border-color: var(--red-dark) !important;
+    box-shadow: 0 0 20px rgba(122, 26, 26, 0.4) !important;
+  }
+
+  .card-number {
+    font-family: 'Cinzel Decorative', cursive;
+    font-size: 0.6rem;
+    color: var(--gold-dim);
+    letter-spacing: 0.2rem;
+    margin-bottom: 0.4rem;
+    display: block;
+  }
+  .card-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--gold);
+    margin-bottom: 0.15rem;
+  }
+  .card-role {
+    font-style: italic;
+    font-size: 0.82rem;
+    color: var(--paper-darker);
+    margin-bottom: 0.9rem;
+    letter-spacing: 0.05rem;
+  }
+  .card-divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold-dim), transparent);
+    margin: 0.7rem 0;
+  }
+  .card-section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 0.68rem;
+    letter-spacing: 0.25rem;
+    text-transform: uppercase;
+    color: var(--gold-dim);
+    margin-bottom: 0.4rem;
+    display: block;
+  }
+  .card-text {
+    font-size: 0.88rem;
+    line-height: 1.65;
+    color: var(--paper-dark);
+    margin-bottom: 0.8rem;
+  }
+  .card-items {
+    list-style: none;
+    padding: 0;
+  }
+  .card-items li {
+    font-size: 0.82rem;
+    color: var(--paper-darker);
+    padding: 0.2rem 0;
+    padding-left: 1.2em;
+    position: relative;
+    line-height: 1.4;
+  }
+  .card-items li::before {
+    content: '◆';
+    position: absolute;
+    left: 0;
+    color: var(--gold-dim);
+    font-size: 0.5rem;
+    top: 0.35em;
+  }
+  .card-secret {
+    background: rgba(122,26,26,0.15);
+    border-left: 2px solid var(--red-dark);
+    padding: 0.5rem 0.7rem;
+    font-size: 0.8rem;
+    font-style: italic;
+    color: #c88;
+    margin-top: 0.5rem;
+    line-height: 1.5;
+  }
+  .alibi-badge {
+    display: inline-block;
+    font-family: 'Cinzel Decorative', cursive;
+    font-size: 0.5rem;
+    letter-spacing: 0.1rem;
+    padding: 0.2rem 0.6rem;
+    border: 1px solid;
+    margin-top: 0.6rem;
+  }
+  .alibi-badge.weak { border-color: #c88; color: #c88; }
+  .alibi-badge.strong { border-color: #8bc; color: #8bc; }
+
+  /* PHASE NAVIGATION */
+  .phase-nav {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    margin: 2rem 0;
+    flex-wrap: wrap;
+  }
+  .phase-btn {
+    font-family: 'Cinzel Decorative', cursive;
+    font-size: 0.6rem;
+    letter-spacing: 0.1rem;
+    padding: 0.7rem 1.2rem;
+    background: transparent;
+    border: 1px solid var(--gold-dim);
+    color: var(--paper-darker);
+    cursor: pointer;
+    transition: all 0.2s;
+    text-transform: uppercase;
+  }
+  .phase-btn:hover, .phase-btn.active {
+    background: rgba(212,175,55,0.1);
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+  .phase-btn.active {
+    background: rgba(212,175,55,0.15);
+  }
+
+  /* PHASE PANELS */
+  .phase-panel { display: none; }
+  .phase-panel.active { display: block; }
+
+  /* MURDOKU GRID */
+  .grid-intro {
+    font-size: 0.92rem;
+    line-height: 1.7;
+    color: var(--paper-dark);
+    margin-bottom: 1.2rem;
+    padding: 1rem 1.2rem;
+    border: 1px dashed rgba(212,175,55,0.25);
+    background: rgba(244,236,216,0.03);
+  }
+  .grid-intro em { color: var(--gold-light); }
+
+  .grid-legend {
+    display: flex;
+    gap: 1.5rem;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+    font-size: 0.8rem;
+    color: var(--paper-darker);
+  }
+  .legend-item { display: flex; align-items: center; gap: 0.4rem; }
+  .legend-x { color: #e06060; font-weight: bold; font-size: 1rem; }
+  .legend-v { color: #7bc47b; font-weight: bold; font-size: 1rem; }
+
+  .murdoku-table-wrap { overflow-x: auto; margin-bottom: 1.5rem; }
+
+  table.murdoku {
+    border-collapse: collapse;
+    width: 100%;
+    min-width: 500px;
+    font-size: 0.82rem;
+  }
+  table.murdoku th, table.murdoku td {
+    border: 1px solid rgba(212,175,55,0.2);
+    text-align: center;
+    padding: 0;
+  }
+  table.murdoku thead th {
+    background: rgba(43,29,29,0.8);
+    color: var(--gold);
+    font-family: 'Playfair Display', serif;
+    font-size: 0.75rem;
+    padding: 0.5rem 0.3rem;
+    letter-spacing: 0.05rem;
+    vertical-align: bottom;
+    line-height: 1.3;
+  }
+  table.murdoku thead th:first-child { text-align: left; padding-left: 0.8rem; }
+  table.murdoku tbody tr td:first-child {
+    text-align: left;
+    padding: 0.4rem 0.8rem;
+    font-family: 'Playfair Display', serif;
+    font-size: 0.8rem;
+    color: var(--paper);
+    white-space: nowrap;
+    background: rgba(43,29,29,0.5);
+    font-weight: 600;
+    min-width: 130px;
+  }
+  table.murdoku tbody tr:nth-child(even) td:first-child { background: rgba(43,29,29,0.7); }
+
+  .grid-cell {
+    width: 52px;
+    height: 44px;
+    cursor: pointer;
+    font-size: 1.1rem;
+    font-weight: bold;
+    background: rgba(244,236,216,0.02);
+    transition: background 0.15s;
+    user-select: none;
+    color: transparent;
+  }
+  .grid-cell:hover { background: rgba(212,175,55,0.08); }
+  .grid-cell.state-x { color: #e06060; background: rgba(200,50,50,0.08); }
+  .grid-cell.state-v { color: #7bc47b; background: rgba(80,180,80,0.1); }
+
+  .grid-hint {
+    font-size: 0.8rem;
+    color: var(--paper-darker);
+    font-style: italic;
+    margin-bottom: 0.5rem;
+  }
+
+  /* TIMELINE TABLE */
+  .timeline-section { margin-bottom: 2rem; }
+  .timeline-table-wrap { overflow-x: auto; margin-bottom: 1rem; }
+  table.timeline {
+    border-collapse: collapse;
+    width: 100%;
+    min-width: 460px;
+    font-size: 0.82rem;
+  }
+  table.timeline th, table.timeline td {
+    border: 1px solid rgba(212,175,55,0.2);
+    padding: 0.45rem 0.7rem;
+    text-align: left;
+    vertical-align: top;
+    line-height: 1.5;
+  }
+  table.timeline thead th {
+    background: rgba(43,29,29,0.8);
+    color: var(--gold);
+    font-family: 'Playfair Display', serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.05rem;
+  }
+  table.timeline tbody tr:nth-child(odd) td { background: rgba(244,236,216,0.02); }
+  table.timeline tbody tr:nth-child(even) td { background: rgba(244,236,216,0.025); }
+  table.timeline td:first-child { color: var(--gold-dim); font-weight: 600; white-space: nowrap; }
+  table.timeline td:nth-child(2) { color: var(--paper); font-weight: 600; white-space: nowrap; }
+  table.timeline td:nth-child(3) { color: var(--paper-dark); }
+  table.timeline td.suspicious { color: #c88; font-style: italic; }
+
+  /* EVIDENCE MATCHING */
+  .evidence-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+  .evidence-card {
+    border: 1px solid rgba(212,175,55,0.25);
+    padding: 1rem;
+    background: rgba(244,236,216,0.03);
+    position: relative;
+  }
+  .evidence-icon {
+    font-size: 1.8rem;
+    margin-bottom: 0.5rem;
+    display: block;
+    filter: sepia(1) saturate(0.5);
+  }
+  .evidence-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--gold);
+    margin-bottom: 0.4rem;
+    display: block;
+  }
+  .evidence-desc {
+    font-size: 0.82rem;
+    color: var(--paper-dark);
+    line-height: 1.5;
+    margin-bottom: 0.7rem;
+  }
+  .evidence-select {
+    width: 100%;
+    background: rgba(43,29,29,0.8);
+    border: 1px solid var(--gold-dim);
+    color: var(--paper);
+    font-family: 'IM Fell English', serif;
+    font-size: 0.8rem;
+    padding: 0.4rem 0.5rem;
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+  .evidence-select:focus { outline: none; border-color: var(--gold); }
+  .evidence-feedback {
+    font-size: 0.75rem;
+    margin-top: 0.4rem;
+    height: 1rem;
+  }
+  .evidence-feedback.correct { color: #7bc47b; }
+  .evidence-feedback.wrong { color: #e06060; }
+
+  /* ACCUSATION PANEL */
+  .accusation-form {
+    max-width: 560px;
+    margin: 0 auto;
+    text-align: center;
+  }
+  .accusation-intro {
+    font-size: 0.95rem;
+    line-height: 1.75;
+    color: var(--paper-dark);
+    margin-bottom: 2rem;
+    font-style: italic;
+  }
+  .accusation-select {
+    width: 100%;
+    max-width: 380px;
+    background: rgba(43,29,29,0.9);
+    border: 2px solid var(--gold-dim);
+    color: var(--paper);
+    font-family: 'IM Fell English', serif;
+    font-size: 1rem;
+    padding: 0.8rem 1rem;
+    cursor: pointer;
+    margin-bottom: 1rem;
+    appearance: none;
+    -webkit-appearance: none;
+    text-align: center;
+  }
+  .accusation-select:focus { outline: none; border-color: var(--gold); }
+  .accusation-btn {
+    font-family: 'Cinzel Decorative', cursive;
+    font-size: 0.75rem;
+    letter-spacing: 0.2rem;
+    padding: 0.9rem 2.5rem;
+    background: transparent;
+    border: 2px solid var(--gold);
+    color: var(--gold);
+    cursor: pointer;
+    transition: all 0.2s;
+    text-transform: uppercase;
+    display: block;
+    margin: 0 auto;
+  }
+  .accusation-btn:hover {
+    background: rgba(212,175,55,0.15);
+    box-shadow: 0 0 20px rgba(212,175,55,0.15);
+  }
+  .accusation-result {
+    margin-top: 2rem;
+    padding: 1.5rem;
+    border: 2px double;
+    text-align: left;
+    display: none;
+  }
+  .accusation-result.correct {
+    border-color: #7bc47b;
+    background: rgba(80,180,80,0.05);
+  }
+  .accusation-result.wrong {
+    border-color: #e06060;
+    background: rgba(200,50,50,0.05);
+  }
+  .result-title {
+    font-family: 'Cinzel Decorative', cursive;
+    font-size: 1rem;
+    letter-spacing: 0.15rem;
+    margin-bottom: 1rem;
+    display: block;
+  }
+  .result-correct .result-title { color: #7bc47b; }
+  .result-wrong .result-title { color: #e06060; }
+  .result-text { font-size: 0.9rem; line-height: 1.7; color: var(--paper-dark); }
+  .result-text strong { color: var(--gold); }
+  .result-text em { font-style: italic; color: var(--paper); }
+
+  /* NOTES AREA */
+  .notes-section {
+    margin-top: 2rem;
+    padding: 1.2rem;
+    border: 1px dashed rgba(212,175,55,0.2);
+  }
+  .notes-label {
+    font-family: 'Cinzel Decorative', cursive;
+    font-size: 0.6rem;
+    letter-spacing: 0.2rem;
+    color: var(--gold-dim);
+    display: block;
+    margin-bottom: 0.5rem;
+  }
+  .notes-area {
+    width: 100%;
+    background: rgba(244,236,216,0.04);
+    border: 1px solid rgba(212,175,55,0.15);
+    color: var(--paper);
+    font-family: 'IM Fell English', serif;
+    font-size: 0.85rem;
+    padding: 0.7rem;
+    resize: vertical;
+    min-height: 80px;
+    line-height: 1.6;
+  }
+  .notes-area:focus { outline: none; border-color: var(--gold-dim); }
+  .notes-area::placeholder { color: rgba(212,175,55,0.25); }
+
+  /* PROGRESS TRACKER */
+  .progress-bar-wrap {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    margin-bottom: 1rem;
+    font-size: 0.78rem;
+    color: var(--paper-darker);
+  }
+  .progress-bar {
+    flex: 1;
+    height: 4px;
+    background: rgba(212,175,55,0.12);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold-dim), var(--gold));
+    transition: width 0.4s ease;
+    border-radius: 2px;
+  }
+
+  /* FOOTER */
+  .footer {
+    text-align: center;
+    padding: 2rem 0 1rem;
+    border-top: 1px solid rgba(212,175,55,0.15);
+    font-size: 0.72rem;
+    color: var(--paper-darker);
+    letter-spacing: 0.1rem;
+    opacity: 0.6;
+  }
+
+  /* SCROLL FADE IN */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .fade-in { animation: fadeUp 0.6s ease both; }
+  .fade-in-2 { animation: fadeUp 0.6s 0.15s ease both; }
+  .fade-in-3 { animation: fadeUp 0.6s 0.3s ease both; }
+  .fade-in-4 { animation: fadeUp 0.6s 0.45s ease both; }
+
+  /* TOOLTIP */
+  .tooltip-wrap { position: relative; display: inline-block; }
+  .tooltip-wrap:hover .tooltip-box { display: block; }
+  .tooltip-box {
+    display: none;
+    position: absolute;
+    bottom: calc(100% + 6px);
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(30,18,18,0.97);
+    border: 1px solid var(--gold-dim);
+    color: var(--paper-dark);
+    font-size: 0.75rem;
+    padding: 0.5rem 0.8rem;
+    width: 200px;
+    line-height: 1.5;
+    z-index: 100;
+    pointer-events: none;
+  }
+
+  /* CLUE MODAL */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(5,2,2,0.82);
+    z-index: 8000;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal-box {
+    background: var(--brown);
+    border: 2px double var(--gold-dim);
+    max-width: 420px;
+    width: 90%;
+    padding: 2rem;
+    position: relative;
+  }
+  .modal-close {
+    position: absolute;
+    top: 0.8rem;
+    right: 1rem;
+    background: none;
+    border: none;
+    color: var(--gold-dim);
+    font-size: 1.2rem;
+    cursor: pointer;
+    font-family: serif;
+  }
+  .modal-close:hover { color: var(--gold); }
+  .modal-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--gold);
+    margin-bottom: 0.8rem;
+    padding-right: 2rem;
+  }
+  .modal-body { font-size: 0.88rem; line-height: 1.7; color: var(--paper-dark); }
+  .modal-body em { color: var(--gold-light); font-style: italic; }
+
+  /* DEDUCTION CHECKLIST */
+  .deduction-list { list-style: none; margin: 1rem 0; }
+  .deduction-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.8rem;
+    padding: 0.5rem 0;
+    border-bottom: 1px dashed rgba(212,175,55,0.12);
+    font-size: 0.88rem;
+    line-height: 1.5;
+    color: var(--paper-dark);
+    cursor: pointer;
+    transition: color 0.15s;
+  }
+  .deduction-list li:last-child { border-bottom: none; }
+  .deduction-list li:hover { color: var(--paper); }
+  .deduction-check {
+    width: 18px;
+    height: 18px;
+    border: 1px solid var(--gold-dim);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.65rem;
+    color: transparent;
+    transition: all 0.15s;
+    margin-top: 1px;
+  }
+  .deduction-check.checked {
+    background: rgba(212,175,55,0.15);
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+
+  @media (max-width: 600px) {
+    .wrapper { padding: 1rem 1rem 3rem; }
+    .prologue { padding: 1.5rem 1.2rem; }
+    .murdoku th, .murdoku td { font-size: 0.7rem; }
+    .grid-cell { width: 40px; height: 38px; }
+  }
+</style>
+</head>
+<body>
+<div class="lamp-light">
+<div class="wrapper">
+
+  <!-- MASTHEAD -->
+  <header class="masthead fade-in">
+    <span class="circus-name">Бродячий Цирк «Люмина» представляет</span>
+    <span class="game-title">ПРИЗРАЧНАЯ<br>АРЕНА</span>
+    <p class="game-subtitle">Последний Выход — Интерактивный Детективный Квест</p>
+    <div class="ornament">— ✦ —</div>
+    <p class="date-line">Лондон, 14 Ноября 1892 года &nbsp;•&nbsp; Сезон Тумана и Крови</p>
+    <p style="font-size:0.72rem; color:var(--paper-darker); margin-top:0.5rem; letter-spacing:0.05rem;">
+      Один клик — <span style="color:#e06060">✗</span> &nbsp;|&nbsp; Два клика — <span style="color:#7bc47b">✔</span> &nbsp;|&nbsp; Три клика — сброс
+    </p>
+  </header>
+
+  <!-- PHASE NAV -->
+  <nav class="phase-nav fade-in-2">
+    <button class="phase-btn active" onclick="showPhase('prologue', this)">I. Пролог</button>
+    <button class="phase-btn" onclick="showPhase('suspects', this)">II. Подозреваемые</button>
+    <button class="phase-btn" onclick="showPhase('investigation', this)">III. Расследование</button>
+    <button class="phase-btn" onclick="showPhase('evidence', this)">IV. Улики</button>
+    <button class="phase-btn" onclick="showPhase('accusation', this)">V. Обвинение</button>
+  </nav>
+
+  <!-- ═══════════════════════════════════════ PHASE 1: PROLOGUE -->
+  <div id="phase-prologue" class="phase-panel active fade-in-3">
+
+    <div class="section-header"><span>ПРОЛОГ: ГАСНЕТ СВЕТ</span></div>
+
+    <div class="prologue">
+      <p>Лондон, четырнадцатое ноября, год тысяча восемьсот девяносто второй. <em>Туман с Темзы</em> накатывал волнами на мощёные улочки Ист-Энда, когда старый шатёр цирка «Люмина» распустил свои выцветшие красно-золотые полотнища — будто явление призрака на фоне промозглой ноябрьской ночи. Запах конского навоза смешивался с едким дымом факелов и сладковатыми испарениями опилок, пропитанных годами чужого пота и аплодисментов. <strong>Это был последний вечер сезона.</strong> Никто ещё не знал, что он станет последним вечером для некоторых из присутствующих.</p>
+
+      <p>Шерлок Холмс изучил бы это место за пять секунд и за пять минут перечислил бы вам имя убийцы. Но Холмса здесь не было. Был я, доктор Уотсон — нет, позвольте поправиться. <em>Были вы.</em> Детектив без имени, нанятый Скотланд-Ярдом в тот момент, когда инспектор Лестрейд, потный и бледный, явился в кэбе к Бейкер-стрит с одним лишь словом на губах: <strong>«Невозможно».</strong></p>
+
+      <p>В двадцать один час ноль-ноль минут конферансье объявил «Номер в полной тьме» — традиционный финал представления, когда все масляные лампы в шатре гасили разом. Пять минут абсолютной тьмы. Пять минут, когда <em>зрители в партере держали дыхание</em>, слыша лишь шёпот шёлка о шёлк и таинственные звуки, доносившиеся, казалось, отовсюду и ниоткуда.</p>
+
+      <p>В двадцать один час пять минут лампы вспыхнули вновь. Толпа ахнула — не от восторга, а от ужаса. В центре пустого манежа, там, где ещё недавно не было никого и ничего, лежал <strong>Джедедайя Барнум</strong> — владелец цирка «Люмина», человек, которому все пятеро ваших подозреваемых имели основания желать смерти. Вокруг него разлилась лужа, чернее лондонской ночи. На груди — <em>вороново перо</em>, поблёскивающее, как обсидиановый нож. Рядом, прямо на опилках — <em>пуговица с пайетками</em>, блеснувшая золотом в свете восстановленных ламп.</p>
+
+      <p>Арена была оцеплена немедленно. Никто не вошёл. Никто не вышел. И всё же — убийца <em>был там</em>. Он не мог войти по земле, но мог ли он спуститься с неба?</p>
+
+      <p style="text-indent: 0; text-align: center; font-style: italic; color: var(--gold-dim); font-size: 0.95rem; margin-top: 1rem;">
+        «Когда невозможное исключено, то, что остаётся, каким бы невероятным оно ни казалось, и есть истина.»<br>
+        <span style="font-size:0.8rem; color:var(--paper-darker);">— А.К. Дойл, «Знак четырёх»</span>
+      </p>
+    </div>
+
+    <div class="incident-box">
+      <p><strong>Время убийства:</strong> Между 21:00 и 21:05 — «Номер в полной тьме».</p>
+      <p><strong>Место:</strong> Центр главного манежа, цирк «Люмина», Уайтчепел.</p>
+      <p><strong>Жертва:</strong> Джедедайя Барнум, 58 лет, антрепренёр и владелец цирка.</p>
+      <p style="margin-top:0.7rem;"><strong>Улики, найденные на месте преступления:</strong></p>
+      <ul>
+        <li><em>Вороново перо</em> — длинное, иссиня-чёрное, из породы corvus corax. Подложено намеренно.</li>
+        <li><em>Пуговица с пайетками</em> — золотая нить, характерный рисунок. Оторвана в спешке.</li>
+        <li><em>Следы на опилках</em> — отсутствуют. Только след от одной точки соприкосновения с землёй.</li>
+        <li><em>Странгуляционные следы на шее жертвы</em> — применялась тонкая прочная верёвка или струна.</li>
+      </ul>
+    </div>
+
+    <div style="text-align:center; margin-top: 1.5rem;">
+      <button class="phase-btn" onclick="showPhase('suspects', document.querySelectorAll('.phase-btn')[1])" style="font-size:0.7rem; padding: 0.8rem 2rem;">
+        Перейти к Досье Подозреваемых →
+      </button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════ PHASE 2: SUSPECTS -->
+  <div id="phase-suspects" class="phase-panel">
+
+    <div class="section-header"><span>ДОСЬЕ ПОДОЗРЕВАЕМЫХ</span></div>
+    <p style="font-size:0.85rem; color:var(--paper-darker); text-align:center; margin-bottom:1.5rem; font-style:italic;">
+      Нажмите на карточку, чтобы развернуть тайный секрет персонажа
+    </p>
+
+    <div class="suspects-grid">
+
+      <!-- CARD 1: МАДАМ ЗОРА -->
+      <div class="suspect-card" onclick="toggleSecret(this)">
+        <span class="card-number">Подозреваемый № 001</span>
+        <div class="card-name">Мадам Зора</div>
+        <div class="card-role">Ясновидящая и Предсказательница</div>
+        <div class="card-divider"></div>
+        <span class="card-section-title">Биография</span>
+        <p class="card-text">Уроженка Бухареста, настоящее имя — Зоэ Михайловна Дракулеску. Тридцать девять лет, из которых двадцать два она провела, читая судьбы по ладоням, картам и хрустальному шару. Говорит с акцентом, который то густеет, то исчезает — в зависимости от того, насколько ей выгодна роль таинственной чужестранки.</p>
+        <span class="card-section-title">Найдено при обыске</span>
+        <ul class="card-items">
+          <li>Хрустальный шар в бархатном чехле</li>
+          <li>Колода карт Таро (недостаёт карты «Смерть»)</li>
+          <li>Засушенный пучок полыни</li>
+          <li>Записная книжка с долговыми расписками</li>
+          <li>Флакон с неизвестным тёмным порошком</li>
+        </ul>
+        <span class="alibi-badge weak">Алиби: Слабое</span>
+        <div class="card-secret" style="display:none">
+          <strong style="color:#d4af37">◈ ТЁМНЫЙ СЕКРЕТ:</strong> Барнум задолжал Зоре £340 — деньги за два года её выступлений. Однако за три дня до убийства она получила от него письмо с угрозой разоблачить её как мошенницу и донести в полицию о прежних «клиентах», которых она обворовала в Дублине. Зора находилась у края своей палатки в 21:00. Свидетелей нет. <em>Карта «Смерть» была найдена в кармане её халата.</em>
+        </div>
+      </div>
+
+      <!-- CARD 2: СИЛАЧ САЙЛАС -->
+      <div class="suspect-card" onclick="toggleSecret(this)">
+        <span class="card-number">Подозреваемый № 002</span>
+        <div class="card-name">Силач Сайлас</div>
+        <div class="card-role">Силовой акробат и Атлет</div>
+        <div class="card-divider"></div>
+        <span class="card-section-title">Биография</span>
+        <p class="card-text">Бывший каторжник из Ньюгейтской тюрьмы. Сайлас Кромп, сорок семь лет. Плечи — как цирковые ворота, а взгляд — как запертая клетка. Поднимает лошадь. Гнёт подковы. Плачет по ночам. В цирке с 1887 года — Барнум нашёл его на дне пабной канавы и вытащил оттуда. За что должен был быть благодарен. Или ненавидеть ещё сильнее.</p>
+        <span class="card-section-title">Найдено при обыске</span>
+        <ul class="card-items">
+          <li>Изогнутая железная подкова</li>
+          <li>Грубая верёвка (не шёлк) около 4 метров</li>
+          <li>Письмо, написанное женским почерком, надорванное</li>
+          <li>Портрет молодой женщины, лицо вырезано</li>
+          <li>Пустая фляжка с запахом виски</li>
+        </ul>
+        <span class="alibi-badge strong">Алиби: Среднее</span>
+        <div class="card-secret" style="display:none">
+          <strong style="color:#d4af37">◈ ТЁМНЫЙ СЕКРЕТ:</strong> Барнум знал о прошлом Сайласа: тот убил человека в Ливерпуле в 1881-м, был осуждён за непредумышленное убийство, бежал до окончания срока. Барнум шантажировал его последние два года — удерживал половину жалованья. В 21:00 Сайлас находился в Секторе А — согласно показаниям клоуна Берти. <em>Его верёвка груба, не шёлк — это важная деталь.</em>
+        </div>
+      </div>
+
+      <!-- CARD 3: ФЛИК -->
+      <div class="suspect-card" onclick="toggleSecret(this)">
+        <span class="card-number">Подозреваемый № 003</span>
+        <div class="card-name">Флик</div>
+        <div class="card-role">Метатель Ножей и Меткий Стрелок</div>
+        <div class="card-divider"></div>
+        <span class="card-section-title">Биография</span>
+        <p class="card-text">Феликс «Флик» Одерматт, тридцать один год, уроженец Женевы. Худой, нервный, пальцы всегда двигаются, как будто нащупывают рукоять ножа. Лучший метатель в Западной Европе — способен попасть в монету с двадцати шагов при закрытых глазах. Когда его ножи исчезли, он перестал есть и спать.</p>
+        <span class="card-section-title">Найдено при обыске</span>
+        <ul class="card-items">
+          <li>Пустой кожаный чехол на 12 ножей (ножей нет)</li>
+          <li>Точильный камень, завёрнутый в замшу</li>
+          <li>Билет в ломбард (дата: 11 ноября)</li>
+          <li>Записка: «Верни, что взял, или пожалеешь»</li>
+          <li>Вороново перо (второе!) в кармане куртки</li>
+        </ul>
+        <span class="alibi-badge weak">Алиби: Слабое</span>
+        <div class="card-secret" style="display:none">
+          <strong style="color:#d4af37">◈ ТЁМНЫЙ СЕКРЕТ:</strong> Фирменный набор ножей Флика — ручная работа мастера Биргера из Стокгольма, стоимостью £80 — исчез за три дня до убийства. Флик убеждён, что их взял Барнум в счёт долга. Именно у него нашли второе вороново перо — <em>слишком очевидная улика, чтобы быть настоящей.</em> В 21:00 он находился в Секторе Б, что подтверждают двое зрителей. Он — не убийца, но кто-то намеренно его подставил.
+        </div>
+      </div>
+
+      <!-- CARD 4: ЭЛОИЗА ★ УБИЙЦА -->
+      <div class="suspect-card" onclick="toggleSecret(this)">
+        <span class="card-number">Подозреваемый № 004</span>
+        <div class="card-name">Элоиза Вандерхарт</div>
+        <div class="card-role">Воздушная Гимнастка и Акробатка</div>
+        <div class="card-divider"></div>
+        <span class="card-section-title">Биография</span>
+        <p class="card-text">Двадцать шесть лет, бельгийка. Работает под куполом цирка уже шесть лет. Движется с такой лёгкостью, что зрители сомневаются — человек ли перед ними. Единственная, кто умеет спуститься с самого купола на одной шёлковой струне за сорок секунд совершенно беззвучно. Любимица публики. Любимица Барнума — в том числе и в смысле, который Элоиза ненавидела.</p>
+        <span class="card-section-title">Найдено при обыске</span>
+        <ul class="card-items">
+          <li>Костюм с золотыми пайетками (недостаёт одной пуговицы!)</li>
+          <li>Моток тонкой шёлковой струны — 15 метров</li>
+          <li>Завещание Барнума (копия, нотариально заверенная)</li>
+          <li>Высушенный букетик — чёрные розы</li>
+          <li>Белые перчатки с пятнами (не кровь — тальк)</li>
+        </ul>
+        <span class="alibi-badge weak">Алиби: Отсутствует</span>
+        <div class="card-secret" style="display:none">
+          <strong style="color:#d4af37">◈ ТЁМНЫЙ СЕКРЕТ:</strong> Барнум — её дядя, но никто не знал, что он переписал завещание в её пользу после смерти жены. Элоиза обнаружила это случайно — и одновременно выяснила, что Барнум собирается жениться снова, лишив её наследства. Мотив: £12,000 и ненависть. Метод: в начале «Номера в темноте» она взобралась на свою платформу под куполом. В темноте спустилась по шёлковой струне, не касаясь пола опилок (только одна точка), совершила убийство и поднялась обратно за 4 минуты. <em>Пуговица оторвалась в момент удара.</em> Перо — намеренно подброшено, чтобы указать на Пипа.
+        </div>
+      </div>
+
+      <!-- CARD 5: ПИП -->
+      <div class="suspect-card" onclick="toggleSecret(this)">
+        <span class="card-number">Подозреваемый № 005</span>
+        <div class="card-name">Пип Морлок</div>
+        <div class="card-role">Иллюзионист и Мастер Исчезновений</div>
+        <div class="card-divider"></div>
+        <span class="card-section-title">Биография</span>
+        <p class="card-text">Сорок три года, уроженец Эдинбурга. Небольшого роста, с живыми тёмными глазами, которые замечают всё. Специализируется на исчезновениях — самого себя, предметов и, по слухам, неудобных свидетелей. Разводит воронов в маленькой клетке за кулисами — трёх птиц, которых зовёт Шекспир, Мильтон и Эдгар. Именно их перья используются в его номерах.</p>
+        <span class="card-section-title">Найдено при обыске</span>
+        <ul class="card-items">
+          <li>Клетка с тремя воронами (Шекспир, Мильтон, Эдгар)</li>
+          <li>Коллекция вороновых перьев — связка из 20 штук</li>
+          <li>Карта цирка с пометками тайных ходов</li>
+          <li>Реквизит: исчезающий кубок, платки, монеты</li>
+          <li>Паспорт на другое имя (Патрик Флэнаган)</li>
+        </ul>
+        <span class="alibi-badge strong">Алиби: Сильное</span>
+        <div class="card-secret" style="display:none">
+          <strong style="color:#d4af37">◈ ТЁМНЫЙ СЕКРЕТ:</strong> Пип действительно пользуется вороновыми перьями в своих номерах — и именно это делает его идеальной подставной уткой. Элоиза взяла перо из его реквизита намеренно, зная, что улики укажут на него. Пип имеет паспорт на чужое имя и, по имеющимся сведениям, является бывшим агентом британской разведки. В 21:00 он находился за кулисами, в своей гримёрной — его видели двое рабочих сцены. <em>Он не убийца — он жертва чужого коварства.</em>
+        </div>
+      </div>
+
+    </div>
+
+    <div style="text-align:center; margin-top: 1rem;">
+      <button class="phase-btn" onclick="showPhase('investigation', document.querySelectorAll('.phase-btn')[2])" style="font-size:0.7rem; padding: 0.8rem 2rem;">
+        Перейти к Расследованию →
+      </button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════ PHASE 3: INVESTIGATION (MURDOKU) -->
+  <div id="phase-investigation" class="phase-panel">
+
+    <div class="section-header"><span>РАССЛЕДОВАНИЕ: ТАЙМИНГ И ПОЗИЦИИ</span></div>
+
+    <div class="grid-intro">
+      <strong style="color:var(--gold)">Инструкция:</strong> Используйте логическую сетку ниже, чтобы установить, кто находился в какой локации в момент убийства (21:00–21:05). 
+      <br><em>Один клик — «✗» (здесь не был), два клика — «✔» (здесь был), три клика — сброс.</em>
+      Показания свидетелей и «Программа выступлений» предоставлены ниже. Каждый подозреваемый мог быть только в одной локации.
+    </div>
+
+    <div class="grid-legend">
+      <div class="legend-item"><span class="legend-x">✗</span> — Не мог здесь быть</div>
+      <div class="legend-item"><span class="legend-v">✔</span> — Подтверждено / вероятно</div>
+      <div class="legend-item"><span style="color:var(--paper-darker)">○</span> — Неизвестно</div>
+    </div>
+
+    <div class="murdoku-table-wrap">
+      <table class="murdoku" id="grid-locations">
+        <thead>
+          <tr>
+            <th>Подозреваемый</th>
+            <th>Манеж<br>(центр)</th>
+            <th>Купол<br>(высота)</th>
+            <th>Сектор А<br>(вход)</th>
+            <th>Сектор Б<br>(трибуны)</th>
+            <th>За кулисами<br>(гримёрные)</th>
+            <th>Собств.<br>Палатка</th>
+          </tr>
+        </thead>
+        <tbody id="grid-body-locations"></tbody>
+      </table>
+    </div>
+
+    <div class="grid-hint">
+      💡 Подсказка: Показания свидетелей указывают на конкретные локации для трёх персонажей. Убийца должен был иметь <em>физическую возможность</em> оказаться в центре манежа без следов на опилках.
+    </div>
+
+    <div class="section-header" style="margin-top:2rem;"><span>ПОКАЗАНИЯ СВИДЕТЕЛЕЙ</span></div>
+
+    <div class="timeline-section">
+      <div class="timeline-table-wrap">
+        <table class="timeline">
+          <thead>
+            <tr><th>Время</th><th>Персонаж</th><th>Показания / Наблюдения</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>20:45</td><td>Конферансье</td><td>«Все артисты заняли свои позиции. Элоиза взобралась на платформу под куполом для финального номера — как обычно.»</td></tr>
+            <tr><td>20:50</td><td>Клоун Берти</td><td>«Видел Сайласа у входа — Сектор А. Он держался за стойку и смотрел на арену. Очень мрачный. Стоял там до конца темноты.»</td></tr>
+            <tr><td>20:55</td><td>Зрительница Эмма Харт</td><td class="suspicious">«Флик стоял прямо передо мной в Секторе Б — я узнала его по серебряному жилету. Он никуда не уходил до 21:10.»</td></tr>
+            <tr><td>20:58</td><td>Рабочий сцены Том</td><td>«Пип был в своей гримёрной. Я принёс ему кофе в 20:58. Он велел не беспокоить.»</td></tr>
+            <tr><td>21:00</td><td>Конферансье</td><td class="suspicious">«Лампы погашены. Звучит музыка. В темноте — никого на манеже. Затем через примерно 40 секунд — тихий звук, словно что-то коснулось опилок.»</td></tr>
+            <tr><td>21:00</td><td>Зрительница Агнес Блум</td><td class="suspicious">«Я слышала скрип — как натянутая верёвка. Высоко, под куполом. Потом — тишина.»</td></tr>
+            <tr><td>21:02</td><td>Зрительница Мэй Купер</td><td>«Мадам Зора была у своей палатки — я видела её силуэт. Она не двигалась.»</td></tr>
+            <tr><td>21:05</td><td>Конферансье</td><td>«Лампы зажжены. Барнум на полу. Я не видел, чтобы кто-то спускался с купола — но слышал звук шёлка.»</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="section-header" style="margin-top:1.5rem;"><span>ЧЕКЛИСТ ДЕДУКЦИИ</span></div>
+    <p style="font-size:0.82rem; color:var(--paper-darker); margin-bottom:0.8rem; font-style:italic;">Отметьте умозаключения по мере их установления:</p>
+    <ul class="deduction-list" id="deductions">
+      <li onclick="toggleDeduction(this)"><div class="deduction-check">✔</div>Флик находился в Секторе Б в 21:00 — подтверждено двумя свидетелями. Арену он покинуть не мог.</li>
+      <li onclick="toggleDeduction(this)"><div class="deduction-check">✔</div>Сайлас находился в Секторе А — подтверждено клоуном Берти. Слишком далеко и слишком заметен для незамеченного перехода.</li>
+      <li onclick="toggleDeduction(this)"><div class="deduction-check">✔</div>Пип был в гримёрной в 20:58 — рабочий сцены принёс ему кофе. Дверь гримёрной видна с кулис.</li>
+      <li onclick="toggleDeduction(this)"><div class="deduction-check">✔</div>Мадам Зора видена у своей палатки в 21:02 — но промежуток 21:00–21:02 остаётся неподтверждённым.</li>
+      <li onclick="toggleDeduction(this)"><div class="deduction-check">✔</div>На опилках — след только от одной точки приземления. Убийца либо не касался земли (и убил издали), либо приземлился и взлетел обратно.</li>
+      <li onclick="toggleDeduction(this)"><div class="deduction-check">✔</div>Удар был нанесён тонкой прочной струной — тип, используемый в воздушных номерах. Верёвка Сайласа — грубая, не шёлк.</li>
+      <li onclick="toggleDeduction(this)"><div class="deduction-check">✔</div>Элоиза поднялась на платформу до 21:00. Она единственная, у кого была возможность спуститься в темноте и вернуться.</li>
+      <li onclick="toggleDeduction(this)"><div class="deduction-check">✔</div>У костюма Элоизы недостаёт пуговицы с пайетками. Пуговица найдена на манеже рядом с телом.</li>
+    </ul>
+
+    <div style="text-align:center; margin-top:1.5rem;">
+      <button class="phase-btn" onclick="showPhase('evidence', document.querySelectorAll('.phase-btn')[3])" style="font-size:0.7rem; padding: 0.8rem 2rem;">
+        Перейти к Уликам →
+      </button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════ PHASE 4: EVIDENCE -->
+  <div id="phase-evidence" class="phase-panel">
+
+    <div class="section-header"><span>УЛИКИ И ОРУДИЯ ПРЕСТУПЛЕНИЯ</span></div>
+
+    <p style="font-size:0.88rem; line-height:1.7; color:var(--paper-dark); margin-bottom:1.5rem; font-style:italic; text-align:center;">
+      Сопоставьте каждую улику с её владельцем или с тем, кому она принадлежит по логике расследования.
+    </p>
+
+    <div class="evidence-grid" id="evidence-grid">
+
+      <div class="evidence-card">
+        <span class="evidence-icon">🪶</span>
+        <span class="evidence-name">Вороново перо</span>
+        <p class="evidence-desc">Иссиня-чёрное перо вороны, найдено на груди жертвы. Намеренно подложено как ложный след. Идентично перьям из реквизита одного из артистов.</p>
+        <select class="evidence-select" data-answer="Пип Морлок" onchange="checkEvidence(this)">
+          <option value="">— выберите владельца —</option>
+          <option>Мадам Зора</option>
+          <option>Силач Сайлас</option>
+          <option>Флик</option>
+          <option>Элоиза Вандерхарт</option>
+          <option>Пип Морлок</option>
+        </select>
+        <div class="evidence-feedback"></div>
+      </div>
+
+      <div class="evidence-card">
+        <span class="evidence-icon">🧵</span>
+        <span class="evidence-name">Шёлковая струна</span>
+        <p class="evidence-desc">Тонкая прочная нить, следы на шее жертвы совпадают с диаметром акробатического такелажа. Обнаружена скрытая в кармане одного из артистов.</p>
+        <select class="evidence-select" data-answer="Элоиза Вандерхарт" onchange="checkEvidence(this)">
+          <option value="">— выберите владельца —</option>
+          <option>Мадам Зора</option>
+          <option>Силач Сайлас</option>
+          <option>Флик</option>
+          <option>Элоиза Вандерхарт</option>
+          <option>Пип Морлок</option>
+        </select>
+        <div class="evidence-feedback"></div>
+      </div>
+
+      <div class="evidence-card">
+        <span class="evidence-icon">✨</span>
+        <span class="evidence-name">Пуговица с пайетками</span>
+        <p class="evidence-desc">Золотая нить, характерный рисунок из 8 пайеток. Оторвана в спешке — нить оборвана, не срезана. На костюме одного из артистов недостаёт точно такой пуговицы.</p>
+        <select class="evidence-select" data-answer="Элоиза Вандерхарт" onchange="checkEvidence(this)">
+          <option value="">— выберите владельца —</option>
+          <option>Мадам Зора</option>
+          <option>Силач Сайлас</option>
+          <option>Флик</option>
+          <option>Элоиза Вандерхарт</option>
+          <option>Пип Морлок</option>
+        </select>
+        <div class="evidence-feedback"></div>
+      </div>
+
+      <div class="evidence-card">
+        <span class="evidence-icon">📜</span>
+        <span class="evidence-name">Долговая расписка</span>
+        <p class="evidence-desc">Документ о долге Барнума на £340, датированный 1890 годом. Обнаружен в записной книжке одного из подозреваемых. Мотив — финансовая нужда и угроза разоблачения.</p>
+        <select class="evidence-select" data-answer="Мадам Зора" onchange="checkEvidence(this)">
+          <option value="">— выберите владельца —</option>
+          <option>Мадам Зора</option>
+          <option>Силач Сайлас</option>
+          <option>Флик</option>
+          <option>Элоиза Вандерхарт</option>
+          <option>Пип Морлок</option>
+        </select>
+        <div class="evidence-feedback"></div>
+      </div>
+
+      <div class="evidence-card">
+        <span class="evidence-icon">🗝️</span>
+        <span class="evidence-name">Завещание Барнума</span>
+        <p class="evidence-desc">Нотариально заверенная копия завещания, указывающая на единственного наследника. Хранилась тайно. Раскрывает финансовый мотив убийства на сумму £12,000.</p>
+        <select class="evidence-select" data-answer="Элоиза Вандерхарт" onchange="checkEvidence(this)">
+          <option value="">— выберите владельца —</option>
+          <option>Мадам Зора</option>
+          <option>Силач Сайлас</option>
+          <option>Флик</option>
+          <option>Элоиза Вандерхарт</option>
+          <option>Пип Морлок</option>
+        </select>
+        <div class="evidence-feedback"></div>
+      </div>
+
+      <div class="evidence-card">
+        <span class="evidence-icon">🔪</span>
+        <span class="evidence-name">Пустой чехол для ножей</span>
+        <p class="evidence-desc">Кожаный чехол на 12 клинков — пуст. Ножи изъяты Барнумом в счёт долга накануне. Указывает на мотив, но алиби владельца надёжно подтверждено двумя свидетелями.</p>
+        <select class="evidence-select" data-answer="Флик" onchange="checkEvidence(this)">
+          <option value="">— выберите владельца —</option>
+          <option>Мадам Зора</option>
+          <option>Силач Сайлас</option>
+          <option>Флик</option>
+          <option>Элоиза Вандерхарт</option>
+          <option>Пип Морлок</option>
+        </select>
+        <div class="evidence-feedback"></div>
+      </div>
+
+    </div>
+
+    <div id="evidence-score" style="text-align:center; font-size:0.85rem; color:var(--paper-darker); margin: 0.5rem 0 1rem; font-style:italic;"></div>
+
+    <div style="text-align:center;">
+      <button class="phase-btn" onclick="showPhase('accusation', document.querySelectorAll('.phase-btn')[4])" style="font-size:0.7rem; padding: 0.8rem 2rem;">
+        Сделать Обвинение →
+      </button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════ PHASE 5: ACCUSATION -->
+  <div id="phase-accusation" class="phase-panel">
+
+    <div class="section-header"><span>ФИНАЛЬНОЕ ОБВИНЕНИЕ</span></div>
+
+    <div class="accusation-form">
+      <p class="accusation-intro">
+        Вы изучили все улики. Вы прочли все показания. Вы выстроили логическую цепь.<br>
+        Пришло время назвать имя убийцы.<br><br>
+        <em>Помните: только один человек физически мог оказаться в центре манежа в абсолютной темноте — незамеченным, не оставив следов на опилках — и покинуть арену так же бесследно.</em>
+      </p>
+
+      <div style="margin-bottom:1.5rem;">
+        <label style="display:block; font-family:'Cinzel Decorative',cursive; font-size:0.6rem; letter-spacing:0.2rem; color:var(--gold-dim); margin-bottom:0.6rem;">ВАШЕ ОБВИНЕНИЕ:</label>
+        <select class="accusation-select" id="final-accusation">
+          <option value="">— Назовите имя убийцы —</option>
+          <option value="Мадам Зора">Мадам Зора</option>
+          <option value="Силач Сайлас">Силач Сайлас</option>
+          <option value="Флик">Флик</option>
+          <option value="Элоиза Вандерхарт">Элоиза Вандерхарт</option>
+          <option value="Пип Морлок">Пип Морлок</option>
+        </select>
+      </div>
+
+      <button class="accusation-btn" onclick="makeAccusation()">✦ ПРЕДЪЯВИТЬ ОБВИНЕНИЕ ✦</button>
+
+      <div id="accusation-result" class="accusation-result">
+        <span class="result-title" id="result-title"></span>
+        <div class="result-text" id="result-text"></div>
+      </div>
+    </div>
+
+    <div class="notes-section" style="margin-top:3rem;">
+      <span class="notes-label">ЗАМЕТКИ ДЕТЕКТИВА — ЛИЧНЫЙ ДНЕВНИК РАССЛЕДОВАНИЯ</span>
+      <textarea class="notes-area" placeholder="Запишите здесь свои мысли, дедукции и подозрения... Ни одна деталь не бывает лишней."></textarea>
+    </div>
+  </div>
+
+  <div class="footer">
+    <div class="ornament" style="margin-bottom:0.8rem;">— ✦ ✦ ✦ —</div>
+    БРОДЯЧИЙ ЦИРК «ЛЮМИНА» · ЛОНДОН · MDCCCXCII<br>
+    <span style="font-size:0.65rem; margin-top:0.3rem; display:block;">Детективный Квест в Стиле Victorian Gothic Mystery</span>
+  </div>
+
+</div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal" onclick="closeModal(event)">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal(null, true)">✕</button>
+    <div class="modal-title" id="modal-title"></div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<script>
+// ─── PHASE NAVIGATION ───────────────────────────────────────────
+function showPhase(name, btn) {
+  document.querySelectorAll('.phase-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.phase-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('phase-' + name).classList.add('active');
+  if (btn) btn.classList.add('active');
+}
+
+// ─── MURDOKU GRID ────────────────────────────────────────────────
+const suspects = ['Мадам Зора', 'Силач Сайлас', 'Флик', 'Элоиза Вандерхарт', 'Пип Морлок'];
+const locations = ['Манеж', 'Купол', 'Сектор А', 'Сектор Б', 'За кулисами', 'Палатка'];
+const gridStates = {};
+
+suspects.forEach(s => {
+  gridStates[s] = {};
+  locations.forEach(l => { gridStates[s][l] = 0; });
+});
+
+function buildGrid() {
+  const tbody = document.getElementById('grid-body-locations');
+  tbody.innerHTML = '';
+  suspects.forEach(suspect => {
+    const tr = document.createElement('tr');
+    const nameTd = document.createElement('td');
+    nameTd.textContent = suspect;
+    tr.appendChild(nameTd);
+    locations.forEach(loc => {
+      const td = document.createElement('td');
+      const cell = document.createElement('div');
+      cell.className = 'grid-cell';
+      cell.dataset.suspect = suspect;
+      cell.dataset.loc = loc;
+      cell.textContent = '';
+      cell.addEventListener('click', () => cycleCell(suspect, loc, cell));
+      td.appendChild(cell);
+      tr.appendChild(td);
+    });
+    tbody.appendChild(tr);
+  });
+}
+
+function cycleCell(suspect, loc, cell) {
+  const state = gridStates[suspect][loc];
+  const next = (state + 1) % 3;
+  gridStates[suspect][loc] = next;
+  cell.classList.remove('state-x', 'state-v');
+  if (next === 0) { cell.textContent = ''; }
+  else if (next === 1) { cell.textContent = '✗'; cell.classList.add('state-x'); }
+  else { cell.textContent = '✔'; cell.classList.add('state-v'); }
+}
+
+buildGrid();
+
+// ─── DEDUCTION CHECKLIST ─────────────────────────────────────────
+function toggleDeduction(li) {
+  const check = li.querySelector('.deduction-check');
+  check.classList.toggle('checked');
+}
+
+// ─── SUSPECT CARD TOGGLE ─────────────────────────────────────────
+function toggleSecret(card) {
+  const secret = card.querySelector('.card-secret');
+  if (!secret) return;
+  const isVisible = secret.style.display !== 'none' && secret.style.display !== '';
+  secret.style.display = isVisible ? 'none' : 'block';
+  if (!isVisible) {
+    card.style.borderColor = 'var(--gold)';
+  }
+}
+
+// ─── EVIDENCE CHECKING ───────────────────────────────────────────
+let evidenceScore = 0;
+const evidenceTotal = 6;
+
+function checkEvidence(select) {
+  const card = select.closest('.evidence-card');
+  const feedback = card.querySelector('.evidence-feedback');
+  const correct = select.dataset.answer;
+  const chosen = select.value;
+  if (!chosen) { feedback.textContent = ''; return; }
+  if (chosen === correct) {
+    feedback.textContent = '✔ Верно — улика атрибутирована правильно';
+    feedback.className = 'evidence-feedback correct';
+    select.style.borderColor = '#7bc47b';
+  } else {
+    feedback.textContent = '✗ Неверно — пересмотрите показания свидетелей';
+    feedback.className = 'evidence-feedback wrong';
+    select.style.borderColor = '#e06060';
+  }
+  updateEvidenceScore();
+}
+
+function updateEvidenceScore() {
+  const selects = document.querySelectorAll('.evidence-select');
+  let correct = 0;
+  selects.forEach(s => {
+    if (s.value && s.value === s.dataset.answer) correct++;
+  });
+  const scoreEl = document.getElementById('evidence-score');
+  if (correct > 0) {
+    scoreEl.textContent = `Правильно атрибутировано: ${correct} из ${evidenceTotal} улик`;
+    scoreEl.style.color = correct === evidenceTotal ? '#7bc47b' : 'var(--paper-darker)';
+  }
+}
+
+// ─── FINAL ACCUSATION ────────────────────────────────────────────
+function makeAccusation() {
+  const select = document.getElementById('final-accusation');
+  const chosen = select.value;
+  if (!chosen) { alert('Пожалуйста, выберите подозреваемого.'); return; }
+  const resultEl = document.getElementById('accusation-result');
+  const titleEl = document.getElementById('result-title');
+  const textEl = document.getElementById('result-text');
+  resultEl.style.display = 'block';
+
+  if (chosen === 'Элоиза Вандерхарт') {
+    resultEl.className = 'accusation-result correct';
+    titleEl.style.color = '#7bc47b';
+    titleEl.textContent = '✔ ДЕЛО РАСКРЫТО — ОБВИНЕНИЕ ПРИНЯТО';
+    textEl.innerHTML = `
+      <p>Инспектор Лестрейд снимает шляпу. <strong>Элоиза Вандерхарт</strong> арестована на выходе из шатра в 22:15 — у неё под плащом обнаружена смотанная шёлковая струна, а на костюме недоставало ровно одной пуговицы с пайетками.</p>
+      <br>
+      <p><em>Реконструкция:</em> В момент начала «Номера в темноте» Элоиза находилась на своей платформе под самым куполом — в 18 метрах над манежем. Как только лампы погасли, она бесшумно соскользнула по шёлковой струне вниз, опустившись прямо на Барнума. Удар был нанесён с силой и точностью акробата — та же самая струна послужила орудием. Всё заняло не более двух минут. Она взлетела обратно, прежде чем зажглись лампы.</p>
+      <br>
+      <p>Вороново перо — взято из реквизита Пипа, чтобы указать на него. <strong>Мотив: £12,000 наследства и ненависть, копившаяся шесть лет.</strong></p>
+      <br>
+      <p style="text-align:center; color:var(--gold-dim); font-style:italic;">«Гравитация — союзник только тех, кто умеет ею управлять.»</p>
+    `;
+    // Reveal killer card
+    const cards = document.querySelectorAll('.suspect-card');
+    cards.forEach(c => {
+      if (c.querySelector('.card-name').textContent === 'Элоиза Вандерхарт') {
+        c.classList.add('killer-revealed');
+      }
+    });
+  } else {
+    resultEl.className = 'accusation-result wrong';
+    titleEl.style.color = '#e06060';
+    titleEl.textContent = '✗ ОБВИНЕНИЕ ОТКЛОНЕНО — ОШИБКА РАССЛЕДОВАНИЯ';
+    const hints = {
+      'Мадам Зора': 'У Мадам Зоры был мотив — долг и угроза разоблачения. Однако физически она не могла оказаться в центре манежа незамеченной: её видели у палатки в 21:02. <em>Пересмотрите показания о «единственном следе» на опилках.</em>',
+      'Силач Сайлас': 'Сайлас находился в Секторе А — его видел клоун Берти. Его верёвка — груба, не шёлк. <em>Следы на шее жертвы указывают на тонкую акробатическую струну.</em>',
+      'Флик': 'Флик был в Секторе Б — двое зрителей подтвердили это. Второе перо в его кармане слишком очевидная улика. <em>Когда улика «кричит», она чаще всего лжёт.</em>',
+      'Пип Морлок': 'Пип находился в гримёрной — рабочий сцены принёс ему кофе в 20:58. У него нет физической возможности. <em>Вороново перо — его, но подброшено намеренно. Он жертва, не убийца.</em>'
+    };
+    textEl.innerHTML = `<p>${hints[chosen] || 'Пересмотрите улики и показания свидетелей.'}</p><br><p style="color:var(--gold-dim); font-style:italic;">Продолжайте расследование — истина близко...</p>`;
+  }
+  resultEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+// ─── MODAL ───────────────────────────────────────────────────────
+function closeModal(e, force) {
+  if (force || (e && e.target === document.getElementById('modal'))) {
+    document.getElementById('modal').classList.remove('open');
+  }
+}
+</script>
+
+</body>
+</html>
